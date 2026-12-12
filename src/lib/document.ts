@@ -27,6 +27,16 @@ export function wordCount(text: string): number {
   return (text.match(WORD_RE) ?? []).length;
 }
 
+const SENTENCE_BREAK_RE = /[.!?]+(?=\s|$)/;
+
+// Sentences end at runs of . ! ? followed by whitespace or end of text.
+// Text with no terminator still counts as one sentence if non-blank.
+export function sentenceCount(text: string): number {
+  return text
+    .split(SENTENCE_BREAK_RE)
+    .filter((part) => part.trim().length > 0).length;
+}
+
 // 225 wpm baseline; 0 words → 0 minutes.
 export function readingMinutes(words: number): number {
   return words === 0 ? 0 : Math.max(1, Math.ceil(words / 225));

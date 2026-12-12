@@ -3,6 +3,7 @@ import {
   formatISODate,
   newDoc,
   readingMinutes,
+  sentenceCount,
   wordCount,
 } from "./document";
 
@@ -20,6 +21,26 @@ describe("wordCount", () => {
   it("returns 0 for empty/whitespace-only input", () => {
     expect(wordCount("")).toBe(0);
     expect(wordCount("   \n\t  ")).toBe(0);
+  });
+});
+
+describe("sentenceCount", () => {
+  it("counts runs of . ! ? followed by whitespace or end", () => {
+    expect(sentenceCount("Hello world. How are you? Fine!")).toBe(3);
+  });
+
+  it("treats unterminated text as one sentence", () => {
+    expect(sentenceCount("no terminator here")).toBe(1);
+  });
+
+  it("collapses repeated terminators and ignores blank input", () => {
+    expect(sentenceCount("Wait... what?!  Yes.")).toBe(3);
+    expect(sentenceCount("")).toBe(0);
+    expect(sentenceCount("   \n\t  ")).toBe(0);
+  });
+
+  it("does not split inside tokens like 3.14 or a.b", () => {
+    expect(sentenceCount("Pi is 3.14 and a.b is fine.")).toBe(1);
   });
 });
 

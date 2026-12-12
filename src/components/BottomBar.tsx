@@ -3,6 +3,7 @@ import { Bar } from "@/components/primitives";
 type BottomBarProps = {
   words: number;
   characters: number;
+  sentences: number;
   readingMinutes: number;
   date: Date;
   fileName: string | null;
@@ -19,6 +20,7 @@ function formatDate(date: Date): string {
 export function BottomBar({
   words,
   characters,
+  sentences,
   readingMinutes,
   date,
   fileName,
@@ -34,6 +36,10 @@ export function BottomBar({
         <span className="lcars-bottombar__stat">
           <span className="lcars-bottombar__stat-label">CHARS</span>
           <span>{characters}</span>
+        </span>
+        <span className="lcars-bottombar__stat">
+          <span className="lcars-bottombar__stat-label">SENTENCES</span>
+          <span>{sentences}</span>
         </span>
         <span className="lcars-bottombar__stat">
           <span className="lcars-bottombar__stat-label">READ</span>
