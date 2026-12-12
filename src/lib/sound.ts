@@ -8,7 +8,11 @@ import type { Settings } from "@/lib/settings";
 import alertUrl from "@/assets/red-alert.mp3";
 import warpEngageUrl from "@/assets/warp-engage.mp3";
 
-let active: Settings = { soundsEnabled: true, volume: 0.5 };
+let active: Settings = {
+  soundsEnabled: true,
+  volume: 0.5,
+  readingWpm: 225,
+};
 let ctx: AudioContext | null = null;
 let alertAudio: HTMLAudioElement | null = null;
 let warpEngageAudio: HTMLAudioElement | null = null;
