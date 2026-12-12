@@ -1,4 +1,11 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Shell } from "@/components/Shell";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Elbow } from "@/components/primitives";
@@ -6,7 +13,7 @@ import { LeftRail, type Status, type ViewMode } from "@/components/LeftRail";
 import { TopBar } from "@/components/TopBar";
 import { BottomBar } from "@/components/BottomBar";
 import { CenterStage } from "@/components/CenterStage";
-import { Editor } from "@/components/Editor";
+import { Editor, type EditorHandle } from "@/components/Editor";
 import { Preview } from "@/components/Preview";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { SettingsPanel } from "@/components/Settings";
@@ -25,6 +32,7 @@ import {
   type Doc,
 } from "@/lib/document";
 import { pickAndOpen, pickAndSave, writeToPath } from "@/lib/file-ops";
+import { fetchRandomTrekQuote, formatQuoteMarkdown } from "@/lib/trek-quote";
 import { loadSettings, saveSettings, type Settings } from "@/lib/settings";
 import {
   play,
@@ -35,8 +43,7 @@ import {
 
 const Schematic = lazy(() => import("@/components/Schematic"));
 
-const DISCARD_PROMPT =
-  "You have unsaved changes. Discard them and continue?";
+const DISCARD_PROMPT = "You have unsaved changes. Discard them and continue?";
 
 type ConfirmRequest = {
   resolve: (v: boolean) => void;
@@ -66,6 +73,7 @@ export function App() {
   const [alert, setAlert] = useState(false);
   const [confirmReq, setConfirmReq] = useState<ConfirmRequest | null>(null);
 
+  const editorRef = useRef<EditorHandle>(null);
   const route = useHashRoute();
   const now = useTicker(60_000);
 
@@ -199,6 +207,31 @@ export function App() {
     setFindOpen(true);
   }, []);
 
+  const insertQuote = useCallback(async () => {
+    play("select");
+    const editing = route === "editor" && viewMode === "write";
+    try {
+      const quote = await fetchRandomTrekQuote();
+      const editor = editing ? editorRef.current : null;
+      if (editor) {
+        editor.insertAtCursor((before) => formatQuoteMarkdown(quote, before));
+      } else {
+        // The editor is not mounted, so there is no caret: append.
+        setDoc((d) => ({
+          ...d,
+          body: d.body + formatQuoteMarkdown(quote, d.body),
+        }));
+        setViewMode("write");
+        navigate("editor");
+      }
+      setError(null);
+      play("success");
+    } catch (e) {
+      play("failure");
+      setError(messageOf(e));
+    }
+  }, [route, viewMode]);
+
   useShortcuts({
     onNew: handleNew,
     onOpen: handleOpen,
@@ -218,7 +251,7 @@ export function App() {
     ) : viewMode === "preview" ? (
       <Preview doc={doc} />
     ) : (
-      <Editor doc={doc} onChange={setDoc} />
+      <Editor ref={editorRef} doc={doc} onChange={setDoc} />
     );
 
   const status: Status = alert
@@ -261,6 +294,7 @@ export function App() {
             onSaveAs={handleSaveAs}
             onOpenSettings={openSettings}
             onOpenHelp={openHelp}
+            onInsertQuote={insertQuote}
           />
         }
         stage={

@@ -15,6 +15,7 @@ type LeftRailProps = {
   onSaveAs: () => void;
   onOpenSettings: () => void;
   onOpenHelp: () => void;
+  onInsertQuote: () => void;
 };
 
 const STATUS_COLOR: Record<
@@ -39,6 +40,7 @@ export function LeftRail({
   onSaveAs,
   onOpenSettings,
   onOpenHelp,
+  onInsertQuote,
 }: LeftRailProps) {
   const onSchematic = route === "schematic";
   const showsWrite = onSchematic || viewMode === "preview";
@@ -65,6 +67,7 @@ export function LeftRail({
         onClick={togglePreview}
         ariaLabel={showsWrite ? "Back to editor" : "Show markdown preview"}
       />
+      <Bar label="QUOTE" color="pink" onClick={onInsertQuote} />
       <Bar label="HELP" color="tan" onClick={onOpenHelp} />
       <Bar label="SETTINGS" color="violet" onClick={onOpenSettings} />
       <Bar

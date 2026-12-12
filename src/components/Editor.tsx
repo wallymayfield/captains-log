@@ -1,19 +1,44 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import type { Doc } from "@/lib/document";
 import { DatePicker } from "./DatePicker";
-import {
-  handleEditorKeyDown,
-  handleEditorPaste,
-} from "@/lib/editor-keys";
+import { handleEditorKeyDown, handleEditorPaste } from "@/lib/editor-keys";
 
 type EditorProps = {
   doc: Doc;
   onChange: (next: Doc) => void;
 };
 
-export function Editor({ doc, onChange }: EditorProps) {
+export type EditorHandle = {
+  /** Inserts text at the body caret, replacing any selection. The
+   *  builder receives the body text before the caret, so it can add
+   *  whatever spacing the context needs. */
+  insertAtCursor: (build: (before: string) => string) => void;
+};
+
+export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
+  { doc, onChange },
+  ref,
+) {
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+
+  useImperativeHandle(ref, () => ({
+    insertAtCursor: (build) => {
+      const el = bodyRef.current;
+      if (!el) return;
+      const before = el.value.slice(0, el.selectionStart);
+      el.focus();
+      // execCommand keeps the insertion on the native undo stack and
+      // fires React's onChange, matching the other editor shortcuts.
+      document.execCommand("insertText", false, build(before));
+    },
+  }));
 
   useEffect(() => {
     const el = bodyRef.current;
@@ -83,4 +108,4 @@ export function Editor({ doc, onChange }: EditorProps) {
       />
     </div>
   );
-}
+});
