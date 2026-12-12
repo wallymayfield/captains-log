@@ -76,3 +76,24 @@ describe("parseDoc", () => {
     expect(back.body).toBe("line one\nline two\n\n");
   });
 });
+
+describe("unknown frontmatter keys", () => {
+  it("survive open -> save unchanged", () => {
+    const raw =
+      '---\ntitle: "Hi"\ndate: 2026-12-12\nexcerpt: ""\nlayout: post\ntags:\n  - space\n  - log\ndraft: true\n---\nBody\n';
+    const out = serializeDoc(parseDoc(raw));
+    expect(out).toBe(raw);
+  });
+
+  it("are kept when the title is edited", () => {
+    const doc = parseDoc('---\ntitle: "Old"\ndate: 2026-12-12\nexcerpt: ""\nauthor: Scott\n---\nB');
+    const out = serializeDoc({ ...doc, title: "New" });
+    expect(out).toContain("author: Scott");
+    expect(parseDoc(out).title).toBe("New");
+  });
+
+  it("add nothing when there are none", () => {
+    const raw = '---\ntitle: "T"\ndate: 2026-12-12\nexcerpt: "E"\n---\nB';
+    expect(serializeDoc(parseDoc(raw))).toBe(raw);
+  });
+});

@@ -3,6 +3,8 @@ export type Doc = {
   date: string;
   excerpt: string;
   body: string;
+  /** Frontmatter lines this app doesn't edit, kept verbatim on save. */
+  extra?: string;
 };
 
 export function formatISODate(d: Date): string {
@@ -37,7 +39,8 @@ export function docsEqual(a: Doc, b: Doc): boolean {
     a.title === b.title &&
     a.date === b.date &&
     a.excerpt === b.excerpt &&
-    a.body === b.body
+    a.body === b.body &&
+    (a.extra ?? "") === (b.extra ?? "")
   );
 }
 

@@ -5,7 +5,8 @@ const FM_RE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/;
 export function serializeDoc(doc: Doc): string {
   const title = escapeYamlDouble(doc.title);
   const excerpt = escapeYamlDouble(doc.excerpt);
-  return `---\ntitle: "${title}"\ndate: ${doc.date}\nexcerpt: "${excerpt}"\n---\n${doc.body}`;
+  const extra = doc.extra ? `${doc.extra}\n` : "";
+  return `---\ntitle: "${title}"\ndate: ${doc.date}\nexcerpt: "${excerpt}"\n${extra}---\n${doc.body}`;
 }
 
 export function parseDoc(raw: string): Doc {
@@ -17,12 +18,30 @@ export function parseDoc(raw: string): Doc {
   const fm = m[1] ?? "";
   const body = m[2] ?? "";
   const data = parseSimpleYaml(fm);
+  const extra = unknownLines(fm);
   return {
     title: data.get("title") ?? "",
     date: data.get("date") ?? today,
     excerpt: data.get("excerpt") ?? "",
     body,
+    ...(extra ? { extra } : {}),
   };
+}
+
+const KNOWN_KEYS = new Set(["title", "date", "excerpt"]);
+
+// Every frontmatter line that isn't a known top-level key, in order and
+// verbatim, so keys this app doesn't edit (and their indented or list
+// continuation lines) survive open -> save unchanged.
+function unknownLines(fm: string): string {
+  return fm
+    .split(/\r?\n/)
+    .filter((line) => {
+      const m = line.match(/^([^\s:#][^:]*):/);
+      return !(m && KNOWN_KEYS.has((m[1] ?? "").trim()));
+    })
+    .join("\n")
+    .replace(/^\n+|\n+$/g, "");
 }
 
 function escapeYamlDouble(s: string): string {
