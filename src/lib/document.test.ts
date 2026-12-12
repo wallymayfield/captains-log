@@ -3,6 +3,7 @@ import {
   formatISODate,
   newDoc,
   readingMinutes,
+  sentenceCount,
   wordCount,
 } from "./document";
 
@@ -20,6 +21,26 @@ describe("wordCount", () => {
   it("returns 0 for empty/whitespace-only input", () => {
     expect(wordCount("")).toBe(0);
     expect(wordCount("   \n\t  ")).toBe(0);
+  });
+});
+
+describe("sentenceCount", () => {
+  it("counts sentences ending in . ! or ?", () => {
+    expect(sentenceCount("One. Two! Three?")).toBe(3);
+  });
+
+  it("counts a trailing fragment without punctuation", () => {
+    expect(sentenceCount("One. Two")).toBe(2);
+  });
+
+  it("treats line breaks as sentence boundaries", () => {
+    expect(sentenceCount("# Title\n\n- item one\n- item two")).toBe(3);
+  });
+
+  it("returns 0 for empty/whitespace-only input", () => {
+    expect(sentenceCount("")).toBe(0);
+    expect(sentenceCount("   \n\t  ")).toBe(0);
+    expect(sentenceCount("...")).toBe(0);
   });
 });
 

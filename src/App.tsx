@@ -21,6 +21,7 @@ import {
   docsEqual,
   newDoc,
   readingMinutes,
+  sentenceCount,
   wordCount,
   type Doc,
 } from "@/lib/document";
@@ -89,6 +90,7 @@ export function App() {
 
   const dirty = !docsEqual(doc, savedDoc);
   const words = wordCount(doc.body);
+  const sentences = sentenceCount(doc.body);
   const chars = doc.body.length;
   const reading = readingMinutes(words);
   const docTitle = doc.title.trim() || "MISSION DESIGNATION PENDING";
@@ -283,6 +285,7 @@ export function App() {
         bottomBar={
           <BottomBar
             words={words}
+            sentences={sentences}
             characters={chars}
             readingMinutes={reading}
             date={now}
