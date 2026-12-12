@@ -1,5 +1,9 @@
 import { Pill } from "@/components/primitives";
-import type { Settings } from "@/lib/settings";
+import {
+  READING_WPM_MAX,
+  READING_WPM_MIN,
+  type Settings,
+} from "@/lib/settings";
 import { play } from "@/lib/sound";
 import { Modal } from "./Modal";
 
@@ -19,6 +23,8 @@ export function SettingsPanel({
   const setEnabled = (v: boolean) =>
     onChange({ ...settings, soundsEnabled: v });
   const setVolume = (v: number) => onChange({ ...settings, volume: v });
+  const setReadingWpm = (v: number) =>
+    onChange({ ...settings, readingWpm: v });
 
   return (
     <Modal open={open} title="Settings" refId="07-1701" onClose={onClose}>
@@ -48,6 +54,25 @@ export function SettingsPanel({
         />
         <span className="lcars-settings__readout">
           {Math.round(settings.volume * 100)}%
+        </span>
+      </div>
+
+      <div className="lcars-settings__row">
+        <label className="lcars-settings__label" htmlFor="lcars-reading-wpm">
+          Reading speed
+        </label>
+        <input
+          id="lcars-reading-wpm"
+          type="range"
+          min={READING_WPM_MIN}
+          max={READING_WPM_MAX}
+          step={5}
+          value={settings.readingWpm}
+          onChange={(e) => setReadingWpm(Number(e.target.value))}
+          className="lcars-settings__slider"
+        />
+        <span className="lcars-settings__readout">
+          {settings.readingWpm} WPM
         </span>
       </div>
 

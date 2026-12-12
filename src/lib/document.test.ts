@@ -33,6 +33,12 @@ describe("readingMinutes", () => {
     expect(readingMinutes(225)).toBe(1);
     expect(readingMinutes(226)).toBe(2);
   });
+
+  it("uses the given words-per-minute speed", () => {
+    expect(readingMinutes(300, 300)).toBe(1);
+    expect(readingMinutes(301, 300)).toBe(2);
+    expect(readingMinutes(450, 150)).toBe(3);
+  });
 });
 
 describe("newDoc", () => {

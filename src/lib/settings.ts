@@ -1,9 +1,18 @@
 export type Settings = {
   soundsEnabled: boolean;
   volume: number; // 0..1
+  readingWpm: number; // words per minute used for the READ estimate
 };
 
-const DEFAULTS: Settings = { soundsEnabled: true, volume: 0.5 };
+export const READING_WPM_MIN = 100;
+export const READING_WPM_MAX = 600;
+export const READING_WPM_DEFAULT = 225;
+
+const DEFAULTS: Settings = {
+  soundsEnabled: true,
+  volume: 0.5,
+  readingWpm: READING_WPM_DEFAULT,
+};
 const KEY = "captains-log:settings";
 
 export function loadSettings(): Settings {
@@ -19,6 +28,15 @@ export function loadSettings(): Settings {
         typeof p["volume"] === "number"
           ? Math.max(0, Math.min(1, p["volume"]))
           : DEFAULTS.volume,
+      readingWpm:
+        typeof p["readingWpm"] === "number" && Number.isFinite(p["readingWpm"])
+          ? Math.round(
+              Math.max(
+                READING_WPM_MIN,
+                Math.min(READING_WPM_MAX, p["readingWpm"]),
+              ),
+            )
+          : DEFAULTS.readingWpm,
     };
   } catch {
     return DEFAULTS;

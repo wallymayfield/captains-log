@@ -4,11 +4,15 @@
 // Settings are pushed in via setActiveSettings; play() reads the cached value
 // so callers don't need to thread settings through every click.
 
-import type { Settings } from "@/lib/settings";
+import { READING_WPM_DEFAULT, type Settings } from "@/lib/settings";
 import alertUrl from "@/assets/red-alert.mp3";
 import warpEngageUrl from "@/assets/warp-engage.mp3";
 
-let active: Settings = { soundsEnabled: true, volume: 0.5 };
+let active: Settings = {
+  soundsEnabled: true,
+  volume: 0.5,
+  readingWpm: READING_WPM_DEFAULT,
+};
 let ctx: AudioContext | null = null;
 let alertAudio: HTMLAudioElement | null = null;
 let warpEngageAudio: HTMLAudioElement | null = null;

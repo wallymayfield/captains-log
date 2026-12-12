@@ -90,7 +90,7 @@ export function App() {
   const dirty = !docsEqual(doc, savedDoc);
   const words = wordCount(doc.body);
   const chars = doc.body.length;
-  const reading = readingMinutes(words);
+  const reading = readingMinutes(words, settings.readingWpm);
   const docTitle = doc.title.trim() || "MISSION DESIGNATION PENDING";
 
   const confirmDiscard = useCallback(async (): Promise<boolean> => {

@@ -27,9 +27,9 @@ export function wordCount(text: string): number {
   return (text.match(WORD_RE) ?? []).length;
 }
 
-// 225 wpm baseline; 0 words → 0 minutes.
-export function readingMinutes(words: number): number {
-  return words === 0 ? 0 : Math.max(1, Math.ceil(words / 225));
+// Default reading speed is 225 wpm; 0 words → 0 minutes.
+export function readingMinutes(words: number, wpm: number = 225): number {
+  return words === 0 ? 0 : Math.max(1, Math.ceil(words / wpm));
 }
 
 export function docsEqual(a: Doc, b: Doc): boolean {
